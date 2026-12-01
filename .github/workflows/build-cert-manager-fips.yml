@@ -60,7 +60,7 @@ jobs:
           IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager
           ARCH: amd64
         run: |
-          VERSION="${VERSION:-$(grep -m1 'VERSION:-' build-cert-manager-fips.sh | grep -oP '(?<=VERSION:-)[^}]+')}"
+          VERSION="${VERSION:-$(grep -oP '^VERSION="\${VERSION:-\K[^}]+' build-cert-manager-fips.sh)}"
           bash build-cert-manager-fips.sh
           for COMPONENT in controller acmesolver cainjector webhook startupapicheck; do
             docker push ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-${COMPONENT}:${VERSION}-amd64
@@ -117,7 +117,7 @@ jobs:
           IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager
           ARCH: arm64
         run: |
-          VERSION="${VERSION:-$(grep -m1 'VERSION:-' build-cert-manager-fips.sh | grep -oP '(?<=VERSION:-)[^}]+')}"
+          VERSION="${VERSION:-$(grep -oP '^VERSION="\${VERSION:-\K[^}]+' build-cert-manager-fips.sh)}"
           bash build-cert-manager-fips.sh
           for COMPONENT in controller acmesolver cainjector webhook startupapicheck; do
             docker push ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-${COMPONENT}:${VERSION}-arm64
@@ -159,7 +159,7 @@ jobs:
         env:
           VERSION: ${{ inputs.version || github.event.inputs.version }}
         run: |
-          VERSION="${VERSION:-$(grep -m1 'VERSION:-' build-cert-manager-fips.sh | grep -oP '(?<=VERSION:-)[^}]+')}"
+          VERSION="${VERSION:-$(grep -oP '^VERSION="\${VERSION:-\K[^}]+' build-cert-manager-fips.sh)}"
           for COMPONENT in controller acmesolver cainjector webhook startupapicheck; do
             docker manifest create \
               ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-${COMPONENT}:${VERSION} \
@@ -289,7 +289,7 @@ jobs:
           IMAGE_DIGEST_webhook: ${{ needs.push-manifest.outputs.image_digest_webhook }}
           IMAGE_DIGEST_startupapicheck: ${{ needs.push-manifest.outputs.image_digest_startupapicheck }}
         run: |
-          VERSION="${VERSION:-$(grep -m1 'VERSION:-' build-cert-manager-fips.sh | grep -oP '(?<=VERSION:-)[^}]+')}"
+          VERSION="${VERSION:-$(grep -oP '^VERSION="\${VERSION:-\K[^}]+' build-cert-manager-fips.sh)}"
           python3 generate-provenance.py \
             --app cert-manager \
             --version "${VERSION}" \
@@ -311,7 +311,7 @@ jobs:
           VERSION: ${{ inputs.version || github.event.inputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="${VERSION:-$(grep -m1 'VERSION:-' build-cert-manager-fips.sh | grep -oP '(?<=VERSION:-)[^}]+')}"
+          VERSION="${VERSION:-$(grep -oP '^VERSION="\${VERSION:-\K[^}]+' build-cert-manager-fips.sh)}"
           {
             echo "FIPS-enabled cert-manager image v${VERSION}"
             echo ""
