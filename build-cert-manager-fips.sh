@@ -126,60 +126,11 @@ for COMPONENT in controller acmesolver cainjector webhook startupapicheck; do
 done
 
 # --- SBOM --------------------------------------------------------------------
-# Syft version is pinned; update SYFT_VERSION to pick up a newer release.
-SYFT_VERSION="${SYFT_VERSION:-1.57.1}"
-SYFT_BIN="${WORKDIR}/syft"
-
-install_syft() {
-    local arch_syft
-    arch_syft=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-    local tarball="syft_${SYFT_VERSION}_linux_${arch_syft}.tar.gz"
-    local checksum_file="syft_${SYFT_VERSION}_checksums.txt"
-    local base_url="https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}"
-
-    curl -sSfL "${base_url}/${tarball}"       -o "/tmp/${tarball}"
-    curl -sSfL "${base_url}/${checksum_file}" -o "/tmp/${checksum_file}"
-    grep "${tarball}" "/tmp/${checksum_file}" | (cd /tmp && sha256sum -c)
-    tar -xzf "/tmp/${tarball}" -C "${WORKDIR}" syft
-    chmod +x "${SYFT_BIN}"
-}
-
-if command -v syft &>/dev/null && syft version 2>/dev/null | grep -q "${SYFT_VERSION}"; then
-    cp "$(command -v syft)" "${SYFT_BIN}"
-elif ! { [ -x "${SYFT_BIN}" ] && "${SYFT_BIN}" version 2>/dev/null | grep -q "${SYFT_VERSION}"; }; then
-    install_syft
-fi
-
-# Generate one SBOM per component image (phase 2: image scan only — Go binaries
-# embed full module metadata in the binary via runtime/debug.ReadBuildInfo).
 IMAGE_PREFIX_BASE=$(basename "${IMAGE_PREFIX}")
 for COMPONENT in controller acmesolver cainjector webhook startupapicheck; do
     IMAGE_TAG="${IMAGE_PREFIX}-${COMPONENT}:${VERSION}-${ARCH}"
-    SBOM_TMP="${WORKDIR}/${IMAGE_PREFIX_BASE}-${COMPONENT}-${VERSION}-${ARCH}.raw.cdx.json"
     SBOM_OUT="${WORKDIR}/${IMAGE_PREFIX_BASE}-${COMPONENT}-${VERSION}-${ARCH}.cdx.json"
 
-    "${SYFT_BIN}" "${IMAGE_TAG}" \
-        --output "cyclonedx-json=${SBOM_TMP}"
-
-    jq \
-        --arg name "cert-manager-${COMPONENT}" \
-        --arg version "${VERSION}" \
-        --arg purl "pkg:oci/gl-fips-cert-manager-${COMPONENT}@${VERSION}?arch=${ARCH}" \
-        --arg revision "${UPSTREAM_GIT_SHA}" \
-        --arg arch "${ARCH}" \
-        '.metadata.lifecycles = [{"phase": "post-build"}] |
-         .metadata.component = {
-           "type": "application",
-           "name": $name,
-           "version": $version,
-           "purl": $purl,
-           "properties": [
-             {"name": "org.opencontainers.image.revision", "value": $revision},
-             {"name": "arch", "value": $arch}
-           ]
-         }' \
-        "${SBOM_TMP}" > "${SBOM_OUT}"
-
-    rm "${SBOM_TMP}"
+    trivy image --format cyclonedx --output "${SBOM_OUT}" "${IMAGE_TAG}"
     echo "SBOM: ${SBOM_OUT}"
 done
