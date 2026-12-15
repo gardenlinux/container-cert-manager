@@ -213,60 +213,70 @@ jobs:
           name: sbom-arm64
           path: sbom/
       - name: Attest amd64 controller image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-controller
           subject-digest: ${{ needs.build-amd64.outputs.image_digest_controller }}
           push-to-registry: true
       - name: Attest arm64 controller image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-controller
           subject-digest: ${{ needs.build-arm64.outputs.image_digest_controller }}
           push-to-registry: true
       - name: Attest amd64 acmesolver image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-acmesolver
           subject-digest: ${{ needs.build-amd64.outputs.image_digest_acmesolver }}
           push-to-registry: true
       - name: Attest arm64 acmesolver image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-acmesolver
           subject-digest: ${{ needs.build-arm64.outputs.image_digest_acmesolver }}
           push-to-registry: true
       - name: Attest amd64 cainjector image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-cainjector
           subject-digest: ${{ needs.build-amd64.outputs.image_digest_cainjector }}
           push-to-registry: true
       - name: Attest arm64 cainjector image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-cainjector
           subject-digest: ${{ needs.build-arm64.outputs.image_digest_cainjector }}
           push-to-registry: true
       - name: Attest amd64 webhook image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-webhook
           subject-digest: ${{ needs.build-amd64.outputs.image_digest_webhook }}
           push-to-registry: true
       - name: Attest arm64 webhook image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-webhook
           subject-digest: ${{ needs.build-arm64.outputs.image_digest_webhook }}
           push-to-registry: true
       - name: Attest amd64 startupapicheck image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-startupapicheck
           subject-digest: ${{ needs.build-amd64.outputs.image_digest_startupapicheck }}
           push-to-registry: true
       - name: Attest arm64 startupapicheck image
+        if: steps.check_release.outputs.skip == 'false'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-name: ghcr.io/${{ github.repository_owner }}/gl-fips-cert-manager-startupapicheck
