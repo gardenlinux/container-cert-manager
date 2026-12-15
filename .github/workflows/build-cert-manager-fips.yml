@@ -274,12 +274,12 @@ jobs:
           push-to-registry: true
       - name: Attest SBOMs
         if: steps.check_release.outputs.skip == 'false'
-                uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
           subject-path: sbom/*.cdx.json
       - name: Generate SLSA provenance
         if: steps.check_release.outputs.skip == 'false'
-                env:
+        env:
           VERSION: ${{ inputs.version || github.event.inputs.version }}
           IMAGE_DIGEST_controller: ${{ needs.push-manifest.outputs.image_digest_controller }}
           IMAGE_DIGEST_acmesolver: ${{ needs.push-manifest.outputs.image_digest_acmesolver }}
@@ -306,7 +306,7 @@ jobs:
 
       - name: Publish GitHub Release with SBOMs
         if: steps.check_release.outputs.skip == 'false'
-                env:
+        env:
           VERSION: ${{ inputs.version || github.event.inputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
