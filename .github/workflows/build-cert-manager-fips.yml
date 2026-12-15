@@ -39,20 +39,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install syft
-        env:
-          SYFT_VERSION: '1.57.1'
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ARCH_SYFT=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-          gh release download "v${SYFT_VERSION}" \
-              --repo anchore/syft \
-              --pattern "syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" \
-              --pattern "syft_${SYFT_VERSION}_checksums.txt" \
-              --dir /tmp/syft-install
-          grep "syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" /tmp/syft-install/syft_${SYFT_VERSION}_checksums.txt | \
-              (cd /tmp/syft-install && sha256sum -c)
-          tar -xzf "/tmp/syft-install/syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" -C /usr/local/bin syft
+      - name: Install trivy
+        uses: aquasecurity/setup-trivy@a0e5e8d8f5936915ac0292775f38a64d6fabe7a7  # v0.3.1
+        with:
+          version: v0.77.0
       - name: Build and push amd64 images
         id: push
         env:
@@ -96,20 +86,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install syft
-        env:
-          SYFT_VERSION: '1.57.1'
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ARCH_SYFT=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-          gh release download "v${SYFT_VERSION}" \
-              --repo anchore/syft \
-              --pattern "syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" \
-              --pattern "syft_${SYFT_VERSION}_checksums.txt" \
-              --dir /tmp/syft-install
-          grep "syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" /tmp/syft-install/syft_${SYFT_VERSION}_checksums.txt | \
-              (cd /tmp/syft-install && sha256sum -c)
-          tar -xzf "/tmp/syft-install/syft_${SYFT_VERSION}_linux_${ARCH_SYFT}.tar.gz" -C /usr/local/bin syft
+      - name: Install trivy
+        uses: aquasecurity/setup-trivy@a0e5e8d8f5936915ac0292775f38a64d6fabe7a7  # v0.3.1
+        with:
+          version: v0.77.0
       - name: Build and push arm64 images
         id: push
         env:
